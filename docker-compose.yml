@@ -1,0 +1,38 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: vpn_db
+      POSTGRES_USER: vpn_user
+      POSTGRES_PASSWORD: superstrongpassword
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    ports:
+      - "5432:5432" # Опционально, для доступа с хоста
+
+  web:
+    build: .
+    restart: always
+    command: python manage.py runserver 0.0.0.0:8000 # Команда запуска Django
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      # Настройки базы данных, указываем имя сервиса db
+      DB_HOST: db
+      DB_NAME: vpn_db
+      DB_USER: vpn_user
+      DB_PASS: superstrongpassword
+      DB_PORT: 5432
+      # Секретный ключ для Django (нужно будет заменить на dotenv!)
+      SECRET_KEY: 'insecure-key-for-dev' 
+
+volumes:
+  postgres_data:
